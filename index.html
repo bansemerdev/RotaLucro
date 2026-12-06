@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RotaLucro - Gestão Financeira para Motoristas de App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #273549;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 540px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0284c7, #1e3a8a);
+      padding: 20px; border-radius: 16px; margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    header p { font-size: 0.85rem; color: #e0f2fe; margin-top: 4px; }
+    .badge {
+      display: inline-block; background: rgba(255,255,255,0.18); padding: 3px 10px;
+      border-radius: 99px; font-size: 0.72rem; margin-top: 8px; font-weight: 600;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1rem; color: var(--primary); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    button {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: var(--primary); color: #0f172a; font-weight: 700; font-size: 1rem;
+      cursor: pointer; transition: 0.2s;
+    }
+    button:hover { background: #7dd3fc; }
+    .btn-secondary {
+      background: var(--card-light); color: var(--text); margin-top: 8px; font-size: 0.88rem;
+    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi {
+      background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .kpi span { font-size: 0.75rem; color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.15rem; margin-top: 2px; display: block; }
+    .kpi.highlight { border-color: var(--success); background: rgba(34, 197, 94, 0.08); }
+    .kpi.highlight strong { color: var(--success); }
+    .kpi.warn strong { color: var(--warning); }
+    .breakdown { font-size: 0.85rem; color: var(--muted); }
+    .breakdown div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .breakdown div:last-child { border-bottom: none; }
+    .alert {
+      margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 0.85rem;
+      background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--primary);
+    }
+    footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 18px; padding-bottom: 20px; }
+    @media (max-width: 400px) { .grid-2, .kpi-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚗 RotaLucro App</h1>
+      <p>Calculadora Inteligente de Lucro Real e Custos para Motoristas de Aplicativo</p>
+      <span class="badge">Projeto de Extensão Universitária • ADS</span>
+    </header>
+
+    <div class="card">
+      <h2>1. Dados da Jornada (Dia / Turno)</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Faturamento Bruto (R$)</label>
+          <input type="number" id="faturamento" placeholder="Ex: 280.00" value="280" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Quilometragem Rodada (km)</label>
+          <input type="number" id="km" placeholder="Ex: 190" value="190" step="1" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Horas Trabalhadas</label>
+          <input type="number" id="horas" placeholder="Ex: 9" value="9" step="0.5" />
+        </div>
+        <div class="form-group">
+          <label>Tipo de Combustível</label>
+          <select id="combustivel" onchange="atualizarPadraoCombustivel()">
+            <option value="gnv" selected>GNV (Gás Natural)</option>
+            <option value="etanol">Etanol</option>
+            <option value="gasolina">Gasolina</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Parâmetros de Custo do Veículo</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label id="lbl-preco">Preço do m³ do GNV (R$)</label>
+          <input type="number" id="precoComb" value="4.69" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label id="lbl-consumo">Autonomia (km por m³)</label>
+          <input type="number" id="consumo" value="14.5" step="0.1" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Reserva Manutenção (R$/km)</label>
+          <input type="number" id="manutencaoKm" value="0.18" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Custos Fixos Diários (R$)</label>
+          <input type="number" id="custoFixo" value="25.00" step="1" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Alimentação / Outros Gastos no Turno (R$)</label>
+        <input type="number" id="alimentacao" value="20.00" step="1" />
+      </div>
+      <button onclick="calcular()">Calcular Lucro Líquido Real</button>
+    </div>
+
+    <div class="card" id="resultadoCard">
+      <h2>3. Resultado Financeiro da Operação</h2>
+      <div class="kpi-grid">
+        <div class="kpi highlight">
+          <span>Lucro Líquido Real</span>
+          <strong id="resLucro">R$ 0,00</strong>
+        </div>
+        <div class="kpi warn">
+          <span>Custo Operacional Total</span>
+          <strong id="resCusto">R$ 0,00</strong>
+        </div>
+        <div class="kpi">
+          <span>Ganho Líquido / Hora</span>
+          <strong id="resHora">R$ 0,00/h</strong>
+        </div>
+        <div class="kpi">
+          <span>Lucro Líquido / km</span>
+          <strong id="resKm">R$ 0,00/km</strong>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div><span>⛽ Gasto com Combustível:</span><strong id="detComb">R$ 0,00</strong></div>
+        <div><span>🔧 Reserva Manutenção / Pneus / Óleo:</span><strong id="detManut">R$ 0,00</strong></div>
+        <div><span>📄 Rateio Seguro / IPVA / Vistoria:</span><strong id="detFixo">R$ 0,00</strong></div>
+        <div><span>🍽️ Alimentação / Extras:</span><strong id="detAlim">R$ 0,00</strong></div>
+        <div><span>📊 Margem Líquida Real:</span><strong id="detMargem">0%</strong></div>
+      </div>
+
+      <div class="alert" id="diagnostico"></div>
+      <button class="btn-secondary" onclick="copiarResumo()">📋 Copiar Resumo para WhatsApp</button>
+    </div>
+
+    <footer>
+      Desenvolvido por Theo Bansemer • Análise e Desenvolvimento de Sistemas<br/>
+      Atividade de Extensão Comunitária – Gestão Financeira para Motoristas de App
+    </footer>
+  </div>
+
+  <script>
+    function atualizarPadraoCombustivel() {
+      const tipo = document.getElementById('combustivel').value;
+      const lblPreco = document.getElementById('lbl-preco');
+      const lblConsumo = document.getElementById('lbl-consumo');
+      const preco = document.getElementById('precoComb');
+      const consumo = document.getElementById('consumo');
+
+      if (tipo === 'gnv') {
+        lblPreco.innerText = 'Preço do m³ do GNV (R$)';
+        lblConsumo.innerText = 'Autonomia (km por m³)';
+        preco.value = 4.69;
+        consumo.value = 14.5;
+      } else if (tipo === 'etanol') {
+        lblPreco.innerText = 'Preço do Litro Etanol (R$)';
+        lblConsumo.innerText = 'Autonomia (km por Litro)';
+        preco.value = 4.19;
+        consumo.value = 9.0;
+      } else {
+        lblPreco.innerText = 'Preço do Litro Gasolina (R$)';
+        lblConsumo.innerText = 'Autonomia (km por Litro)';
+        preco.value = 5.89;
+        consumo.value = 13.0;
+      }
+      calcular();
+    }
+
+    function fmt(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function calcular() {
+      const fat = parseFloat(document.getElementById('faturamento').value) || 0;
+      const km = parseFloat(document.getElementById('km').value) || 0;
+      const horas = parseFloat(document.getElementById('horas').value) || 1;
+      const precoComb = parseFloat(document.getElementById('precoComb').value) || 0;
+      const consumo = parseFloat(document.getElementById('consumo').value) || 1;
+      const manutKm = parseFloat(document.getElementById('manutencaoKm').value) || 0;
+      const fixo = parseFloat(document.getElementById('custoFixo').value) || 0;
+      const alim = parseFloat(document.getElementById('alimentacao').value) || 0;
+
+      const gastoComb = (km / consumo) * precoComb;
+      const gastoManut = km * manutKm;
+      const custoTotal = gastoComb + gastoManut + fixo + alim;
+      const lucro = fat - custoTotal;
+      const ganhoHora = lucro / horas;
+      const lucroKm = km > 0 ? lucro / km : 0;
+      const margem = fat > 0 ? (lucro / fat) * 100 : 0;
+
+      document.getElementById('resLucro').innerText = fmt(lucro);
+      document.getElementById('resCusto').innerText = fmt(custoTotal);
+      document.getElementById('resHora').innerText = fmt(ganhoHora) + '/h';
+      document.getElementById('resKm').innerText = fmt(lucroKm) + '/km';
+
+      document.getElementById('detComb').innerText = fmt(gastoComb);
+      document.getElementById('detManut').innerText = fmt(gastoManut);
+      document.getElementById('detFixo').innerText = fmt(fixo);
+      document.getElementById('detAlim').innerText = fmt(alim);
+      document.getElementById('detMargem').innerText = margem.toFixed(1) + '%';
+
+      const diag = document.getElementById('diagnostico');
+      if (margem >= 55) {
+        diag.innerHTML = '✅ <strong>Excelente eficiência!</strong> Sua margem líquida está acima de 55% e você já garantiu a reserva de manutenção do veículo.';
+      } else if (margem >= 35) {
+        diag.innerHTML = '⚠️ <strong>Operação moderada.</strong> Atenção ao custo por km rodado; priorize corridas curtas ou dinâmicas para elevar o ganho/hora.';
+      } else {
+        diag.innerHTML = '🚨 <strong>Alerta de rentabilidade!</strong> Os custos operacionais estão consumindo grande parte do bruto. Revise corridas aceitas e consumo.';
+      }
+    }
+
+    function copiarResumo() {
+      const fat = fmt(parseFloat(document.getElementById('faturamento').value) || 0);
+      const lucro = document.getElementById('resLucro').innerText;
+      const custo = document.getElementById('resCusto').innerText;
+      const margem = document.getElementById('detMargem').innerText;
+      const txt = `📊 *Fechamento do Turno - RotaLucro*\n• Faturamento Bruto: ${fat}\n• Custos Totais (Combustível + Reserva): ${custo}\n• Lucro Líquido Real: ${lucro} (${margem})`;
+      navigator.clipboard.writeText(txt);
+      alert('Resumo copiado! Agora é só colar no WhatsApp.');
+    }
+
+    calcular();
+  </script>
+</body>
+</html>
